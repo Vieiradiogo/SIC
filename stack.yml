@@ -1,0 +1,218 @@
+{
+  "version": "3.8",
+  "services": {
+    "gateway": {
+      "image": "${REGISTRY}/campus-gateway:${TAG}",
+      "networks": [
+        "campus"
+      ],
+      "deploy": {
+        "replicas": 2,
+        "placement": {
+          "max_replicas_per_node": 1
+        },
+        "restart_policy": {
+          "condition": "any",
+          "delay": "3s"
+        },
+        "update_config": {
+          "parallelism": 1,
+          "failure_action": "rollback"
+        }
+      },
+      "ports": [
+        "8080:8080"
+      ],
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "wget",
+          "-qO-",
+          "http://127.0.0.1:8080/health"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "25s"
+      }
+    },
+    "users": {
+      "image": "${REGISTRY}/campus-users:${TAG}",
+      "networks": [
+        "campus"
+      ],
+      "deploy": {
+        "replicas": 2,
+        "placement": {
+          "max_replicas_per_node": 1
+        },
+        "restart_policy": {
+          "condition": "any",
+          "delay": "3s"
+        },
+        "update_config": {
+          "parallelism": 1,
+          "failure_action": "rollback"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/users/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "25s"
+      },
+      "secrets": [
+        {
+          "source": "campus_users_mongo_url",
+          "target": "MONGO_URL"
+        },
+        {
+          "source": "campus_users_jwt_secret",
+          "target": "JWT_SECRET"
+        }
+      ]
+    },
+    "events": {
+      "image": "${REGISTRY}/campus-events:${TAG}",
+      "networks": [
+        "campus"
+      ],
+      "deploy": {
+        "replicas": 2,
+        "placement": {
+          "max_replicas_per_node": 1
+        },
+        "restart_policy": {
+          "condition": "any",
+          "delay": "3s"
+        },
+        "update_config": {
+          "parallelism": 1,
+          "failure_action": "rollback"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/events/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "25s"
+      },
+      "secrets": [
+        {
+          "source": "campus_events_mongo_url",
+          "target": "MONGO_URL"
+        }
+      ]
+    },
+    "registrations": {
+      "image": "${REGISTRY}/campus-registrations:${TAG}",
+      "networks": [
+        "campus"
+      ],
+      "deploy": {
+        "replicas": 2,
+        "placement": {
+          "max_replicas_per_node": 1
+        },
+        "restart_policy": {
+          "condition": "any",
+          "delay": "3s"
+        },
+        "update_config": {
+          "parallelism": 1,
+          "failure_action": "rollback"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/registrations/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "25s"
+      },
+      "secrets": [
+        {
+          "source": "campus_registrations_mongo_url",
+          "target": "MONGO_URL"
+        }
+      ]
+    },
+    "notifications": {
+      "image": "${REGISTRY}/campus-notifications:${TAG}",
+      "networks": [
+        "campus"
+      ],
+      "deploy": {
+        "replicas": 2,
+        "placement": {
+          "max_replicas_per_node": 1
+        },
+        "restart_policy": {
+          "condition": "any",
+          "delay": "3s"
+        },
+        "update_config": {
+          "parallelism": 1,
+          "failure_action": "rollback"
+        }
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/notifications/health',timeout=3)"
+        ],
+        "interval": "10s",
+        "timeout": "5s",
+        "retries": 3,
+        "start_period": "25s"
+      },
+      "secrets": [
+        {
+          "source": "campus_notifications_database_url",
+          "target": "DATABASE_URL"
+        }
+      ]
+    }
+  },
+  "secrets": {
+    "campus_users_mongo_url": {
+      "external": true
+    },
+    "campus_users_jwt_secret": {
+      "external": true
+    },
+    "campus_events_mongo_url": {
+      "external": true
+    },
+    "campus_registrations_mongo_url": {
+      "external": true
+    },
+    "campus_notifications_database_url": {
+      "external": true
+    }
+  },
+  "networks": {
+    "campus": {
+      "driver": "overlay"
+    }
+  }
+}

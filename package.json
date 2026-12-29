@@ -1,0 +1,22 @@
+{
+  "name": "campus-eventos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gestão de eventos académicos em microserviços",
+  "workspaces": [
+    "services/users",
+    "services/events",
+    "services/registrations"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "graphql": "^16.15.0",
+    "jsonwebtoken": "^9.0.3",
+    "swagger-ui-express": "^5.0.1"
+  }
+}

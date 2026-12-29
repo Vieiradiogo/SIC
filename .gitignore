@@ -1,0 +1,14 @@
+node_modules/
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+.DS_Store
+coverage/
+
+runtime/
+
+# O relatório é entregue à parte
+docs/relatorio-final.md

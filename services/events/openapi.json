@@ -1,0 +1,293 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CampusEventos • events",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/events/health": {
+      "get": {
+        "summary": "Prontidão",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "get": {
+        "summary": "Listar registos acessíveis",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          }
+        }
+      },
+      "post": {
+        "summary": "Criar",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "409": {
+            "description": "Duplicado ou conflito de estado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "example": "Workshop de Cloud"
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "example": "2030-01-15T14:00:00Z"
+                  },
+                  "location": {
+                    "type": "string",
+                    "example": "Auditório"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "example": 30
+                  }
+                },
+                "minProperties": 1,
+                "required": [
+                  "title",
+                  "startsAt",
+                  "location",
+                  "capacity"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events/{id}": {
+      "get": {
+        "summary": "Consultar por ID",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          },
+          "404": {
+            "description": "Registo inexistente ou privado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ]
+      },
+      "patch": {
+        "summary": "Atualizar",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "404": {
+            "description": "Registo inexistente ou privado"
+          },
+          "409": {
+            "description": "Duplicado ou conflito de estado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "example": "Workshop de Cloud"
+                  },
+                  "startsAt": {
+                    "type": "string",
+                    "example": "2030-01-15T14:00:00Z"
+                  },
+                  "location": {
+                    "type": "string",
+                    "example": "Auditório"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "example": 30
+                  }
+                },
+                "minProperties": 1
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar",
+        "security": [
+          {
+            "jwt": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "404": {
+            "description": "Registo inexistente ou privado"
+          },
+          "409": {
+            "description": "Duplicado ou conflito de estado"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          }
+        ]
+      }
+    },
+    "/api/events/graphql": {
+      "post": {
+        "summary": "Consultar events ou event(id: ID!)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Sucesso"
+          },
+          "400": {
+            "description": "Pedido inválido"
+          },
+          "503": {
+            "description": "Dependência indisponível"
+          },
+          "409": {
+            "description": "Duplicado ou conflito de estado"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "example": "{ events { id title startsAt available } }"
+                  },
+                  "variables": {
+                    "type": "object"
+                  },
+                  "operationName": {
+                    "type": "string"
+                  }
+                },
+                "minProperties": 1,
+                "required": [
+                  "query"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "jwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

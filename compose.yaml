@@ -1,0 +1,84 @@
+# Ambiente de desenvolvimento local. Não é uma configuração de alta disponibilidade.
+services:
+  gateway:
+    build: ./gateway
+    ports: ['127.0.0.1:${PORT:-8080}:8080']
+    depends_on:
+      users: {condition: service_healthy}
+      events: {condition: service_healthy}
+      registrations: {condition: service_healthy}
+      notifications: {condition: service_healthy}
+    networks: [default, backend]
+  users:
+    build: {context: ., dockerfile: services/users/Dockerfile}
+    environment: {MONGO_URL: 'mongodb://mongo:27017/campus_users', JWT_SECRET: '${JWT_SECRET:?Defina JWT_SECRET}', PORT: '3000'}
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/users/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+  events:
+    build: {context: ., dockerfile: services/events/Dockerfile}
+    environment: {MONGO_URL: 'mongodb://mongo:27017/campus_events', PORT: '3000'}
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/events/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+  registrations:
+    build: {context: ., dockerfile: services/registrations/Dockerfile}
+    environment: {MONGO_URL: 'mongodb://mongo:27017/campus_registrations', PORT: '3000'}
+    depends_on:
+      mongo: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'node', '-e', "fetch('http://127.0.0.1:3000/api/registrations/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+  notifications:
+    build: ./services/notifications
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-campus}:${POSTGRES_PASSWORD:?Copie .env.example para .env}@postgres:5432/${POSTGRES_DB:-notifications}
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ['CMD', 'python', '-c', "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/notifications/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+  mongo:
+    image: mongo:7
+    volumes: ['mongo_data:/data/db']
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand({ping: 1})']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-campus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copie .env.example para .env}
+      POSTGRES_DB: ${POSTGRES_DB:-notifications}
+    volumes: ['postgres_data:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+networks:
+  backend:
+    internal: true
+volumes:
+  mongo_data:
+  postgres_data:

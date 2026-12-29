@@ -1,0 +1,767 @@
+{
+  "info": {
+    "name": "CampusEventos • demo",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Gateway",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • estado",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • criar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"demo@example.test\", \"password\": \"ExemploLocal123!\", \"name\": \"Ana Silva\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set(\"user\",pm.response.json()._id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Autenticar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/users/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"demo@example.test\", \"password\": \"ExemploLocal123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set(\"token\",pm.response.json().token)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Perfil",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users/me",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • listar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/users/{{user}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • alterar",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/users/{{user}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Ana Costa\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • estado",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/events/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • criar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/events",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Workshop de Cloud\", \"startsAt\": \"2030-01-15T14:00:00Z\", \"location\": \"Auditório\", \"capacity\": 30}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set(\"event\",pm.response.json()._id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vagas por GraphQL",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/events/graphql",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\": \"{ events { id title startsAt available } }\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • listar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/events",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/events/{{event}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • alterar",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/events/{{event}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"capacity\": 25}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrations • estado",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/registrations/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrations • criar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/registrations",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"eventId\": \"{{event}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set(\"registration\",pm.response.json()._id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrations • listar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/registrations",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrations • consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/registrations/{{registration}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • estado",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/notifications/health",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • criar",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/notifications",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"registration_id\": \"{{registration}}\", \"message\": \"Levar portátil\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))",
+              "pm.collectionVariables.set(\"notification\",pm.response.json().id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • listar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/notifications",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/notifications/{{notification}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • alterar",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/notifications/{{notification}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"read\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancelar após confirmação",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/api/registrations/{{registration}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"cancelled\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar mensagens",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/notifications",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "setTimeout(()=>{},6500)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "notifications • eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/notifications/{{notification}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "registrations • eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/registrations/{{registration}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "events • eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/events/{{event}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "users • eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/users/{{user}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Sucesso\",()=>pm.expect(pm.response.code).to.be.within(200,299))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

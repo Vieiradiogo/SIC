@@ -1,0 +1,72 @@
+# Acrescenta ao stack.yml o que falta para correr o Swarm num só computador:
+# as bases de dados replicadas e a autorização para ter várias réplicas no mesmo nó.
+# Usar com scripts/swarm.sh.
+version: "3.8"
+
+x-varias-replicas: &varias-replicas
+  deploy: {placement: {max_replicas_per_node: 10}}
+
+services:
+  gateway: *varias-replicas
+  users: *varias-replicas
+  events: *varias-replicas
+  registrations: *varias-replicas
+  notifications: *varias-replicas
+
+  # MongoDB: três membros iguais. Se o primário falhar, os outros dois elegem um novo.
+  mongo1: &mongo
+    image: mongo:7
+    hostname: mongo1
+    command: mongod --replSet rs0 --bind_ip_all --wiredTigerCacheSizeGB 0.25
+    networks: [campus]
+    volumes: ["mongo1:/data/db"]
+    deploy: {endpoint_mode: dnsrr}
+  mongo2:
+    <<: *mongo
+    hostname: mongo2
+    volumes: ["mongo2:/data/db"]
+  mongo3:
+    <<: *mongo
+    hostname: mongo3
+    volumes: ["mongo3:/data/db"]
+
+  # PostgreSQL: um principal recebe as escritas e o outro mantém uma cópia contínua.
+  # Começa com postgres1 como principal. A troca é manual (ver README).
+  postgres1: &postgres
+    image: postgres:16-alpine
+    environment: &postgres-env
+      POSTGRES_USER: campus
+      POSTGRES_DB: notifications
+      POSTGRES_PASSWORD_FILE: /run/secrets/campus_postgres_password
+      PGDATA: /var/lib/postgresql/data/atual
+      PGCONNECT_TIMEOUT: "3"
+      OUTRO: postgres2
+    command:
+      - sh
+      - -c
+      - |
+        export PGPASSWORD="$$(cat /run/secrets/campus_postgres_password)"
+        outro_e_principal() { [ "$$(psql -h $$OUTRO -U campus -d notifications -tAc 'select pg_is_in_recovery()')" = f ]; }
+        # Na criação da base, autorizar a ligação da cópia.
+        echo 'echo "host replication all all scram-sha-256" >> "$$PGDATA/pg_hba.conf"' > /docker-entrypoint-initdb.d/replica.sh
+        # O postgres2 nunca cria uma base própria: espera pelo postgres1.
+        while [ $$OUTRO = postgres1 ] && [ ! -s "$$PGDATA/PG_VERSION" ] && ! outro_e_principal; do sleep 2; done
+        # Se o outro já é o principal, passar a ser cópia dele. Os dados antigos são guardados à parte.
+        if [ ! -f "$$PGDATA/standby.signal" ] && outro_e_principal; then
+          [ ! -d "$$PGDATA" ] || mv "$$PGDATA" "$$PGDATA-antigo-$$(date +%s)"
+          pg_basebackup -h $$OUTRO -U campus -D "$$PGDATA" -R -X stream || exit 1
+        fi
+        exec docker-entrypoint.sh postgres -c wal_keep_size=128MB
+    networks: [campus]
+    secrets: [campus_postgres_password]
+    volumes: ["postgres1:/var/lib/postgresql/data"]
+    deploy: {endpoint_mode: dnsrr}
+  postgres2:
+    <<: *postgres
+    environment: {<<: *postgres-env, OUTRO: postgres1}
+    volumes: ["postgres2:/var/lib/postgresql/data"]
+
+volumes: {mongo1: {}, mongo2: {}, mongo3: {}, postgres1: {}, postgres2: {}}
+
+secrets:
+  campus_postgres_password: {external: true}
